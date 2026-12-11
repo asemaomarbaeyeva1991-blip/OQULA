@@ -1,0 +1,20 @@
+import {objects} from './content.js';
+const KEY='ar-stem-puzzles-results-v3';let records={},student='';try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');records=saved.records||{};student=saved.student||''}catch{}let currentId=objects[0].id;
+const $=id=>document.getElementById(id);export function grade(n){return n>=9?5:n>=7?4:n>=5?3:2}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({records,student}))}catch{}updateCurrent()}
+export function ensure(id){currentId=id;if(!records[id])records[id]={pieces:[],hints:[],tries:0,quiz:0,started:new Date().toISOString(),finished:null};updateCurrent();return records[id]}
+export function recordPiece(id,n){const r=ensure(id);if(!r.pieces.includes(n))r.pieces.push(n);finish(r);save()}
+export function recordAnswer(id,correct){const r=ensure(id);if(!r.quiz){r.tries++;if(correct)r.quiz=Math.max(1,5-r.tries)}finish(r);save()}
+export function hintUsed(id,key){const r=ensure(id);if(r.finished)return;if(!r.hints.includes(key))r.hints.push(key);save()}
+function finish(r){if(r.pieces.length===6&&r.quiz&&!r.finished)r.finished=new Date().toISOString()}
+export function score(r){return Math.max(0,r.pieces.length-Math.min(3,r.hints.length))+r.quiz}
+function updateCurrent(){const el=$('current-result');if(!el)return;const r=records[currentId];if(!r){el.textContent='Собери пазл и ответь на вопрос — получишь оценку.';return}const n=score(r);el.textContent=r.finished?`🏆 ${n}/10 баллов • Оценка «${grade(n)}»`:`🧩 ${r.pieces.length}/6 частей • Вопрос: ${r.quiz}/4 • Подсказки: ${Math.min(3,r.hints.length)}. Оценка появится после сборки и правильного ответа.`}
+export function setCurrent(id){currentId=id;updateCurrent()}
+export function showResults(){render();$('results-dialog').showModal()}
+function cell(t,tag='td'){const x=document.createElement(tag);x.textContent=t;return x}
+function render(){const table=document.createElement('table');const head=document.createElement('tr');['Объект','Пазл','Попытки ответа','Подсказки','Баллы','Оценка'].forEach(t=>head.append(cell(t,'th')));table.append(head);let total=0,count=0;for(const o of objects){const r=records[o.id];if(!r)continue;const tr=document.createElement('tr');[o.name,`${r.pieces.length}/6`,String(r.tries),String(Math.min(3,r.hints.length)),`${score(r)}/10`,r.finished?String(grade(score(r))):'В процессе'].forEach(t=>tr.append(cell(t)));table.append(tr);if(r.finished){total+=score(r);count++}}const p=document.createElement('p');p.className='lab-result';p.textContent=count?`Завершено: ${count} • Средний балл: ${(total/count).toFixed(1)}/10`:'Пока нет завершённых заданий';$('results-table').replaceChildren(p,table);$('student-name').value=student}
+function csvCell(v){let s=String(v??'');if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+function download(){student=$('student-name').value.trim();save();const rows=[['Имя ученика','Объект','Частей пазла','Попытки ответа','Подсказки','Баллы из 10','Оценка','Начало','Завершение']];for(const o of objects){const r=records[o.id];if(r)rows.push([student,o.name,r.pieces.length,r.tries,Math.min(3,r.hints.length),score(r),r.finished?grade(score(r)):'В процессе',r.started,r.finished||''])}const blob=new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='AR_STEM_Result.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('results-open').onclick=showResults;$('results-close').onclick=()=>$('results-dialog').close();$('export-results').onclick=download;$('student-name').onchange=()=>{student=$('student-name').value.trim();save()};$('print-results').onclick=()=>window.print();$('new-student').onclick=()=>$('reset-dialog').showModal();$('reset-cancel').onclick=()=>$('reset-dialog').close();$('reset-confirm').onclick=()=>{records={};student='';save();render();$('reset-dialog').close();document.dispatchEvent(new Event('student-reset'))};
+
+export function completedIds(){return Object.entries(records).filter(([,r])=>r.finished).map(([id])=>id)}

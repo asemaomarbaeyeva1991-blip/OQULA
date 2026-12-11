@@ -1,0 +1,17 @@
+Учебные материалы и фотографии
+Arduino UNO: https://store.arduino.cc/products/arduino-uno-rev3
+Документация: https://docs.arduino.cc/hardware/uno-rev3/
+HC-SR04: https://www.adafruit.com/product/3942
+SG90: https://www.adafruit.com/product/169
+Ada Lovelace / Charles Babbage portrait source: https://www.magellantv.com/articles/ada-lovelace-charles-babbage-and-the-story-behind-the-birth-of-computing
+Alan Turing portrait source: https://britishheritage.com/uploads/assets/2021/7/alan_turing_via_National_Portrait_Gallery_UK_Gov.jpg
+Grace Hopper portrait source: https://shethoughtit.ilcml.com/biography/grace-hopper/
+Tim Berners-Lee portrait: © CERN, Julien Marius Ordan. https://cds.cern.ch/images/CERN-PHOTO-201903-059-1
+CERN image terms: https://copyright.web.cern.ch/
+Historical facts: https://www.computerhistory.org/babbage/adalovelace/ ; https://www.computerhistory.org/babbage/history/ ; https://www.turing.org.uk/ ; https://www.history.navy.mil/browse-by-topic/people/namesakes/grace-hopper.html ; https://home.cern/science/computing/the-birth-of-the-web
+
+Third-party software
+MediaPipe Tasks Vision 0.10.18, Google, Apache-2.0: https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE
+Hand Landmarker model: https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
+Three.js r169, MIT license: https://github.com/mrdoob/three.js/blob/r169/LICENSE
+Source libraries are included locally. Photo and portrait rights remain with their respective owners; attribution does not transfer rights.

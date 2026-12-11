@@ -1,0 +1,4 @@
+Scratch GUI Standalone 15.3.0 / Scratch Foundation. AGPL-3.0-only.
+Source package: https://registry.npmjs.org/@scratch/scratch-gui-standalone/-/scratch-gui-standalone-15.3.0.tgz
+Repository: https://github.com/scratchfoundation/scratch-editor
+Change: webpack public path / replaced with https://cdn.jsdelivr.net/npm/@scratch/scratch-gui-standalone@15.3.0/dist/ in distributed JS. Core editor is local; supplementary assets and extension chunks load from this pinned official npm package on jsDelivr. Local wrapper index.html is provided with this Site source. Original license and trademark notice are preserved.

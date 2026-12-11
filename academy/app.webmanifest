@@ -1,0 +1,1 @@
+{"name": "Умная камера — учитель-помощник", "short_name": "Учитель-помощник", "lang": "ru", "start_url": "./", "display": "standalone", "background_color": "#d9f0ff", "theme_color": "#1269bd", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}

@@ -1,0 +1,1 @@
+(()=>{const panel=document.getElementById('classcamera'),frame=document.getElementById('classCameraFrame');new MutationObserver(()=>{frame.src=panel.hidden?'about:blank':'class-workspace.html'}).observe(panel,{attributes:true,attributeFilter:['hidden']});if(!panel.hidden)frame.src='class-workspace.html';window.addEventListener('pagehide',()=>frame.src='about:blank')})();

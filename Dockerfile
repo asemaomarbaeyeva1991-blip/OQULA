@@ -1,0 +1,5 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY . .
+ENV PYTHONUNBUFFERED=1 OQULA_BIND=0.0.0.0 DATA_DIR=/data ENABLE_PORTRAIT=1 OPENAI_IMAGE_MODEL=gpt-image-1
+CMD ["python", "mirror_server.py"]

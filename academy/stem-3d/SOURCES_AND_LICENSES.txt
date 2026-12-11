@@ -1,0 +1,79 @@
+ГОТОВЫЕ 3D-МОДЕЛИ
+
+1. RobotExpressive.glb — Tomás Laulhé; модификации Don McCurdy. CC0 1.0.
+https://github.com/mrdoob/three.js/tree/r160/examples/models/gltf/RobotExpressive
+https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/RobotExpressive/README.md
+Встроенные анимации: Idle, Walking, Running, Wave, Yes, No, ThumbsUp, Dance, Jump и другие.
+
+2. Retro laptop — Arrangemonk (Poly Haven), CC0.
+https://www.innerscene.com/tools/library/3d-parts/retro-laptop-38274fd9
+
+3. Laptop 15.6 inch open — Innerscene, CC0.
+https://www.innerscene.com/tools/library/3d-parts/laptop-15-6-inch-open-c70532c1
+
+4. Desktop 4-axis robot arm with gripper — Innerscene, CC0.
+https://www.innerscene.com/tools/library/3d-parts/desktop-4-axis-robot-arm-with-gripper-7ce43bd6
+
+5. 4WD robot rover kit, two decks — Innerscene, CC0.
+https://www.innerscene.com/tools/library/3d-parts/4wd-robot-rover-kit-two-decks-73d71fb2
+
+Модели 2–5 статические. Автовращение служит для осмотра, а не является встроенной анимацией.
+Все GLB скачаны и включены в models/. models-data.js содержит те же файлы для открытия без загрузки через fetch.
+
+Three.js, GLTFLoader, BufferGeometryUtils: MIT, https://github.com/mrdoob/three.js
+GLTFLoader и BufferGeometryUtils r160 адаптированы для классического подключения к локальному Three.js r169.
+MediaPipe: локальные зависимости из исходного AI-наставника, см. hands-lab/SOURCES_AND_NOTICES.txt.
+
+ОБНОВЛЕНИЕ ЛАБОРАТОРИИ
+Новые готовые GLB: hospital-telepresence-robot-3c7b6f65, robot-vacuum-b331fa64, low-poly-farm-windmill-5656ccdf, palletizing-robot-cell-5784b0c0, two-bedroom-two-bath-house-with-one-car-garage-3d-model-5d980d0f, generic-mid-engine-supercar-73f252c5, modern-garden-room-4-x-3-m-flat-roof-glazed-front-541f61a1.
+Автор: Innerscene. CC0. Страницы: https://www.innerscene.com/tools/library/3d-parts/<идентификатор>.
+
+Альберт Эйнштейн: Portrait of Einstein, Scan-the-World, https://zenodo.org/records/21171054, DOI 10.5281/zenodo.21171054.
+Лицензия модели и производного предпросмотра: Creative Commons Attribution-NonCommercial-ShareAlike 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/.
+Изменения: декодирование Draco, уменьшение числа полигонов для браузера, рендер предпросмотра.
+
+Чарльз Дарвин: Statue of Charles Darwin by Sir Joseph Boehm at Natural History Museum, London; Scan-the-World, https://zenodo.org/records/21248517, DOI 10.5281/zenodo.21248517.
+Лицензия модели и производного предпросмотра: Creative Commons Attribution-NonCommercial-ShareAlike 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/.
+Изменения: декодирование Draco, рендер предпросмотра. Условия лицензии относятся к этим ассетам и производным изображениям.
+
+LEGO EV3 Robot — ryujintech, https://sketchfab.com/3d-models/lego-ev3-robot-cc48084a77654a2a8f3364c718d3d26e, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/.
+Точная модель EV3 показывается через официальный Sketchfab Viewer API 1.12.1. Исходный GLB не перепакован. Изображение-предпросмотр получено через публичный Data API, вписано в квадрат без искажения. Нужен Интернет. Управление обзором и масштабом через setCameraLookAt. Не содержит готовых клипов анимации.
+SDK: https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js; документация https://sketchfab.com/developers/viewer.
+
+Встроенные анимации есть у RobotExpressive. Вращение лопастей мельницы и демонстрации движения других механизмов добавлены программно; они не являются точной физической симуляцией. Дом, домик, ноутбуки и скульптуры статические. Модели учёных являются сканами скульптур, не живыми аватарами.
+
+ДОПОЛНЕНИЕ: 17 уроков 1 класса и история вычислительной техники
+Авторские учебные 3D-сцены и SVG-схемы: topic-scenes.js, topic-art/, history-art/. Механическая машина, перфокарта, лампа и зал ЭВМ — схематические учебные модели, а не точные музейные копии.
+Абак — https://3dassets.dev/assets/research-and-crafting-progression-abacus-e3dcba23 — CC0; статическая готовая GLB-модель.
+Транзистор — https://www.innerscene.com/library/to-92-transistor-package-3-leads-a58df7af — CC0; статическая готовая GLB-модель.
+Микросхема — https://www.innerscene.com/library/dip-8-ic-package-7-62-mm-0-3-in-row-spacing-bdf969e2 — CC0; статическая готовая GLB-модель.
+Макетная плата — https://www.innerscene.com/library/830-point-breadboard-with-jumper-wires-9016eb5c — CC0; статическая готовая GLB-модель.
+Калькулятор — https://www.innerscene.com/library/desk-sum-calculator-6fa207a5 — CC0; статическая готовая GLB-модель.
+Исторические сведения: Computer History Museum — https://www.computerhistory.org/timeline/computers/ и https://www.computerhistory.org/timeline/1949/
+
+Повторение информатики: review.js, review-scenes.js, assembly.js, review-art/review-*.svg — авторские учебные материалы и схематические 3D-модели. Портретные пазлы review-art/einstein-open.svg и darwin-open.svg содержат изображения уже перечисленных выше скульптурных 3D-сканов; действуют исходные авторство, источники и лицензии.
+
+Галерея учёных: портретные панно, не анатомические 3D-сканы. Портреты локальные, уменьшены до 640x800. Рамы и объёмная поверхность — авторская визуализация.
+Ада Лавлейс: https://commons.wikimedia.org/wiki/File:Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped.png | Public domain | None | Antoine Claudet
+Чарльз Бэббидж: https://commons.wikimedia.org/wiki/File:Charles_Babbage_-_1860.jpg | Public domain | None | Unknown authorUnknown author
+Алан Тьюринг: https://commons.wikimedia.org/wiki/File:Alan_turing_header.jpg | Public domain | None | Elliott & Fry
+Грейс Хоппер: https://commons.wikimedia.org/wiki/File:Commodore_Grace_M._Hopper,_USN_(covered)_head_and_shoulders_crop.jpg | Public domain | None | James S. Davis
+Джон фон Нейман: https://commons.wikimedia.org/wiki/File:JohnvonNeumann-LosAlamos.gif | Attribution | None | LANL
+Блез Паскаль: https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles,_circa_1690.JPG | Public domain | None | unknown; a copy of the painting of François II Quesnel, which was made for Gérard Edelinck en 1691[réf. nécessaire].
+Готфрид Лейбниц: https://commons.wikimedia.org/wiki/File:Christoph_Bernhard_Francke_-_Bildnis_des_Philosophen_Leibniz_(ca._1695).jpg | Public domain | None | Christoph Bernhard Francke
+Мухаммад аль-Хорезми: https://commons.wikimedia.org/wiki/File:Madrid_-_Ciudad_Universitaria,_Monumento_a_Muhammad_al-Juarismi_(cropped).jpg | CC0 | http://creativecommons.org/publicdomain/zero/1.0/deed.en | Zarateman
+Абу Наср аль-Фараби: https://commons.wikimedia.org/wiki/File:Alpharabius_in_Liber_Chronicarum_1493_AD.png | Public domain | None | Mr.Nostalgic
+Тим Бернерс-Ли: https://commons.wikimedia.org/wiki/File:Tim_Berners-Lee_at_the_2025_Web_Summit_(Cropped).jpg | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0 | Summit
+Альберт Эйнштейн — портрет для пазла: https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg | Public domain | Oren Jack Turner
+Чарльз Дарвин — портрет для пазла: https://commons.wikimedia.org/wiki/File:Charles_Darwin_seated_crop.jpg | Public domain | Charles_Darwin_seated.jpg: Henry Maull (1829–1914) and John Fox (1832–1907) (Maull & Fox) [3]
+derivative work: Beao
+
+Робоконструктор: 24 авторские схематические 3D-модели, kit-scenes.js и kit-art/. Это учебные виртуальные конструкции, не официальные инструкции LEGO/Arduino и не электрическая симуляция. Графика: 8 авторских 3D-схем и пояснения. Превью получены проецированием геометрии этих моделей.
+Справочные материалы: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions/ ; https://education.lego.com/en-gb/product-resources/wedo-2/troubleshooting/faqs/ ; https://docs.arduino.cc/learn/electronics/servo-motors/ ; https://docs.arduino.cc/built-in-examples/analog/AnalogInput/
+
+Classroom expansion, 2026-11-18: 31 new original schematic 3D constructions and geometry-derived SVG puzzle pictures, 7 projects/24 components; authored locally, no external downloaded models added in this update. Connector additions make each of 24 robotics builds 12 assembly units. Block-circuit simulator is educational control logic, not an electrical solver.
+Technical references (Arduino official):
+https://docs.arduino.cc/tutorials/uno-rev3/AnalogInput/
+https://docs.arduino.cc/learn/electronics/transistor-motor-control/
+https://docs.arduino.cc/learn/electronics/servo-motors/
+https://docs.arduino.cc/built-in-examples/analog/Calibration/

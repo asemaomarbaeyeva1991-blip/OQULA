@@ -1,0 +1,9 @@
+(()=>{'use strict';
+const games={ladybug:'interactive-game/GAME.html',infosfera:'interactive-game/infosfera/Mission5_3D.html'};let selectedGame='ladybug';
+const routes={game:'interactive-game/GAME.html',book:'book-3d/OPEN_BOOK.html',reflection:'reflection/index.html'};
+window.navigatorHubLeave=function(page){const frame=document.getElementById('hub-frame-'+page);if(!frame)return;try{frame.contentWindow.speechSynthesis?.cancel()}catch{}frame.src='about:blank';};
+window.navigatorHubEnter=function(page,fragment){if(page==='tours'){window.navigatorOpenTour?.('robomir',false);return}if(!routes[page])return;const frame=document.getElementById('hub-frame-'+page);const src=page==='game'?games[selectedGame]:page==='book'&&fragment==='lab'?'book-3d/LABORATORY.html':routes[page];try{localStorage.setItem('livebook-language',window.NavigatorAccess?.getLanguage()==='kk'?'kk':'ru')}catch{}if(frame.getAttribute('src')!==src)frame.src=src;};
+document.querySelectorAll('[data-hub-fullscreen]').forEach(button=>button.addEventListener('click',()=>{const frame=document.getElementById('hub-frame-'+button.dataset.hubFullscreen);const request=frame.requestFullscreen||frame.webkitRequestFullscreen;if(request){try{Promise.resolve(request.call(frame)).catch(()=>{})}catch{}}}));
+document.querySelectorAll('[data-hub-game]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.hubGame;if(!games[key])return;window.navigatorHubLeave('game');selectedGame=key;document.querySelectorAll('[data-hub-game]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hubGame===key)));window.navigatorHubEnter('game');}));
+window.addEventListener('pagehide',()=>{for(const page of Object.keys(routes))window.navigatorHubLeave(page)});
+})();

@@ -1,0 +1,378 @@
+<script src="../../soft-site-voice.js?v=soft-3"></script><!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Инфосфера 5 · Экибастуз</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1525;color:#f3f7ff;font:16px system-ui,sans-serif}header,.controls{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:12px 18px;background:#101e34}strong{color:#92f4d6}button{background:#233753;color:inherit;border:1px solid #516883;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;touch-action:none}button:hover,button:focus-visible{border-color:#93f4d5}button.primary{background:#8cf1d2;color:#0b2630;font-weight:750}.stage{position:relative;height:clamp(310px,68vh,780px);overflow:hidden}canvas{width:100%;height:100%;display:block}.hud{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.hud span,.target{background:#102037ec;padding:7px 11px;border-radius:8px}.target{position:absolute;bottom:12px;left:12px;right:12px;width:fit-content;max-width:calc(100% - 24px)}.controls{justify-content:center}.help{text-align:center;padding:0 12px;color:#bfccdf}dialog{width:min(550px,94vw);color:inherit;background:#14243a;border:1px solid #5d7891;border-radius:15px;padding:20px;max-height:88vh}dialog::backdrop{background:#050e1dbb}dialog h2{margin:4px 0 12px}.options,.stations{display:grid;gap:7px;margin:12px 0}.options button,.stations button{text-align:left}.feedback{min-height:42px;color:#a0f6d5}.end{display:flex;gap:8px;flex-wrap:wrap}small{color:#c1d3e6}
+
+.mascot{--body:#72e9cc;display:inline-block;width:86px;height:84px;position:relative;vertical-align:middle;flex:none}.mascot .antenna{position:absolute;left:41px;top:5px;height:17px;width:4px;background:var(--body)}.mascot .antenna:before{content:'';position:absolute;left:-4px;top:-2px;width:12px;height:12px;border-radius:50%;background:var(--body);box-shadow:0 0 12px var(--body)}.mascot .head{position:absolute;left:13px;top:20px;width:60px;height:35px;border-radius:12px;background:var(--body);border:3px solid #b9e3f3}.mascot .face{position:absolute;inset:4px;background:#12233b;border-radius:8px;display:flex;justify-content:center;align-items:center;gap:9px}.face i{width:7px;height:9px;border-radius:6px;background:var(--body);box-shadow:0 0 7px var(--body)}.mascot .torso{position:absolute;top:54px;left:23px;width:40px;height:23px;border-radius:7px;background:var(--body);border:3px solid #b9e3f3}.mascot .torso:after{content:'';position:absolute;inset:4px 10px;background:#253957;border-radius:5px}.mascot .feet{position:absolute;top:75px;left:22px;width:17px;height:8px;border-radius:4px;background:var(--body);box-shadow:25px 0 var(--body)}.mascot .arms{position:absolute;top:58px;left:12px;width:8px;height:17px;border-radius:5px;background:var(--body);box-shadow:54px 0 var(--body)}.mascot.jump{animation:robot-jump .95s ease-in-out}.mascot.jump .arms{transform:translateY(-5px)}@keyframes robot-jump{0%,100%{transform:translateY(0)}35%{transform:translateY(-35px) rotate(-9deg)}68%{transform:translateY(-12px) rotate(8deg)}}@media(prefers-reduced-motion:reduce){.mascot.jump{animation:none}}.coach{display:flex;align-items:center;gap:12px;padding:12px 10px 4px}.coach .feedback{margin:0}.character-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-bottom:12px}.character-list button{display:grid;justify-items:center;gap:5px}.character-list [aria-pressed=true]{border-color:#93f4d5;background:#22514f}
+.camera{position:absolute;right:12px;top:64px;width:min(240px,44%);background:#102037ee;padding:8px;border:1px solid #6981a1;border-radius:12px;font-size:13px}.camera-preview{position:relative}.camera video{display:block;width:100%;aspect-ratio:4/3;object-fit:fill;transform:scaleX(-1);background:#081221;border-radius:8px}.camera-preview:after{content:'';position:absolute;inset:30%;border:1px dashed #a3efdf;border-radius:6px;pointer-events:none}.camera p{margin:7px 0 0}.field-help{padding:0 12px 12px;text-align:center;color:#c1d3e6}
+</style>
+<header><div><strong>ИНФОСФЕРА 5</strong> · ЭКИБАСТУЗ</div><div><button id="mapBtn">Выбрать тему</button> <button id="garage">База</button> <button id="sound" aria-pressed="true">Звук включён</button> <button id="cameraToggle" aria-pressed="false">Умная камера</button> <button id="home">На базу</button></div></header>
+<main><div class="stage"><canvas id="world" aria-label="Трёхмерный полигон информатики"></canvas><div class="hud"><span>Высота <strong id="alt"></strong></span><span>Скорость <strong id="speed"></strong></span><span>Темы <strong id="count"></strong></span><span>Монеты <strong id="coins"></strong></span></div><aside id="cameraPanel" class="camera" hidden><div class="camera-preview"><video id="cameraVideo" playsinline muted></video></div><p id="cameraStatus" role="status"></p></aside><div id="target" class="target"></div></div>
+<div class="controls"><button data-key="KeyW">Вперёд</button><button data-key="KeyS">Назад</button><button data-key="KeyA">Налево</button><button data-key="KeyD">Направо</button><button data-key="Space">Подъём</button><button data-key="ShiftLeft">Снижение</button><button id="talk">Поговорить с роботом</button><button id="enter" class="primary">Открыть задание</button></div>
+<p class="help" id="help">Удерживайте W / S для движения и A / D для поворота. Пробел поднимает дрон, Shift снижает. Клавиша E открывает ближайшую станцию.</p><p id="gestureHelp" class="field-help" hidden>Ладонь в центре — вперёд, слева или справа — поворот. Кулак — стоп. Два пальца — подъём дрона, указательный вверх — снижение. Соедините большой и указательный пальцы в кольцо, остальные оставьте выпрямленными, чтобы открыть задание рядом.</p></main>
+<dialog id="dialog"><div id="body"></div><button id="close">Закрыть</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const stations=[
+ ['Виды информации',0,83,'#3fb4b3','На экране дрона показаны: значок батареи, число 24 и голосовое сообщение. Как представлено голосовое сообщение?',['Графика','Звук','Число'],1,'Голосовое сообщение воспринимается на слух. Значок — графика, а 24 — число.'],
+ ['Поиск в Интернете',-106,85,'#c986e9','Какой запрос точнее, если нужны правила организации рабочего места за компьютером?',['Компьютер','Правила эргономики рабочего места школьника за компьютером','Найти урок'],1,'Точный запрос называет тему, рабочее место и тех, для кого нужны правила.'],
+ ['История компьютеров',108,92,'#598fe4','Что из перечисленного появилось раньше?',['Персональный компьютер','Планшет','Механическая счётная машина'],2,'Механические счётные машины существовали задолго до персональных компьютеров.'],
+ ['Программы и ИИ',-108,206,'#e4866a','Какая задача иллюстрирует применение модели ИИ?',['Сохранить файл в указанную папку','Распознать объект на фотографии','Увеличить значение счётчика на 1'],1,'Модель распознавания анализирует изображение и предлагает метку объекта.'],
+ ['Компьютерная графика',-12,196,'#efb75e','Какой формат изображения подходит для логотипа, который нужно увеличивать без потери чёткости?',['Векторный','Растровый JPEG','Растровый PNG'],0,'Векторное изображение описывает фигуры. При увеличении их контуры остаются чёткими.'],
+ ['Алгоритмы Python',109,208,'#63c891','Сколько раз выполнится команда forward(20) внутри цикла for i in range(4)?',['3','4','20'],1,'range(4) даёт четыре значения: 0, 1, 2 и 3.'],
+ ['Текстовые документы',-66,302,'#76a5f1','Чем лучше оформить шаги инструкции, если порядок выполнения важен?',['Маркированным списком','Нумерованным списком','Сплошным абзацем'],1,'Нумерация показывает, какой шаг выполняется первым, вторым и далее.'],
+ ['Цифровая этика',69,302,'#df7fa6','ИИ помог написать текст отчёта. Что нужно сделать перед сдачей?',['Сдать как есть','Убрать имя файла','Проверить факты, указать источники и описать помощь ИИ'],2,'Автор отвечает за точность отчёта и объясняет, какую помощь использовал.'],
+];
+const extra=[
+ [['Что компьютер использует для хранения информации?',['Буквы A и B','Двоичный код из 0 и 1','Только числа от 1 до 9'],1,'Компьютер хранит данные в виде двоичных разрядов.'],['Что показывает число 24 на экране датчика температуры?',['Числовые данные','Звук','Видео'],0,'Показание температуры представлено числом.']],
+ [['Как проверить найденный ответ?',['Открыть только первый результат','Сравнить надёжные источники','Посмотреть цвет сайта'],1,'Несколько источников помогают проверить факты.'],['Что полезно проверить для свежей информации?',['Дату публикации','Цвет кнопки','Длину адреса'],0,'Дата помогает оценить актуальность материала.']],
+ [['Как называется устройство для счёта с косточками на спицах?',['Сканер','Счёты','Проектор'],1,'Счёты помогают выполнять арифметические действия.'],['Какое устройство обычно помещается в кармане?',['Ранняя комнатная ЭВМ','Механическая машина Бэббиджа','Смартфон'],2,'Смартфон — компактное вычислительное устройство.']],
+ [['К какому типу ПО относится операционная система?',['Системное','Прикладное','Инструментальное'],0,'Операционная система управляет устройствами и запуском программ.'],['Что происходит, если заменить чёткое фото размытым?',['Входные данные меняются','Модель получает тот же снимок','Входные данные исчезают всегда'],0,'Результат распознавания может измениться из-за качества входного снимка.']],
+ [['Из чего состоит растровое изображение?',['Из пикселей','Из звуков','Из страниц'],0,'Растр — сетка цветных пикселей.'],['Какой инструмент убирает лишние края снимка?',['Заливка','Кадрирование','Ластик для текста'],1,'Кадрирование оставляет выбранную область изображения.']],
+ [['Что делает right(90) в turtle?',['Рисует круг','Поворачивает черепашку направо на 90°','Перемещает на 90 пикселей'],1,'Команда меняет направление, оставляя черепашку на месте.'],['При каком расстоянии выполнится условие distance < 20?',['20 см','35 см','15 см'],2,'15 меньше 20. При ровно 20 условие ложно.']],
+ [['Что удобно использовать для сравнения результатов измерений?',['Таблицу','Набор пробелов','Один длинный заголовок'],0,'Таблица размещает показания в строках и столбцах.'],['Как выделить заголовок визуально?',['Скрыть текст','Использовать полужирное начертание','Заменить буквы пробелами'],1,'Полужирное начертание выделяет заголовок на странице.']],
+ [['Что нужно указать при использовании чужой иллюстрации с разрешением?',['Только имя своего файла','Автора и источник по условиям лицензии','Пароль от сайта'],1,'Указание автора и источника помогает соблюдать условия использования.'],['Как поступить с сомнительным утверждением ИИ?',['Повторить без проверки','Сделать шрифт крупнее','Проверить по надёжному источнику'],2,'Проверка источника помогает обнаружить ошибку.']]
+];
+const vehicles={drone:['Квадрокоптер',24],rover:['Робот-вездеход',18],buggy:['Багги',32]};
+let transport='rover',sound=true,audio,engine,engineGain,celebrate=0,guided=null;
+const earned=new Set();
+try{for(const key of JSON.parse(localStorage.getItem('infosfera5.rewards')||'[]'))if(/^[0-7]:[0-2]$/.test(key))earned.add(key)}catch{}
+function playAudio(){
+ if(!sound)return;
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio)return;
+ if(!audio){
+  audio=new Audio();engine=audio.createOscillator();engineGain=audio.createGain();
+  engine.type='triangle';engineGain.gain.value=0;
+  engine.connect(engineGain).connect(audio.destination);engine.start();
+ }
+ audio.resume().catch(()=>{});
+}
+const characters={
+ byte:['Байт','#72e9cc','Помощник по информатике'],
+ spark:['Искра','#f8bb69','Помощница по графике'],
+ pixel:['Пиксель','#be9cff','Помощник по программированию']
+};
+let character='byte',praise;
+try{const saved=localStorage.getItem('infosfera5.character');if(Object.hasOwn(characters,saved))character=saved}catch{}
+function mascot(id,elementId=''){
+ const [,color]=characters[id];
+ return '<span aria-hidden="true" '+(elementId?'id="'+elementId+'" ':'')+'class="mascot" style="--body:'+color+'"><span class="antenna"></span><span class="head"><span class="face"><i></i><i></i></span></span><span class="torso"></span><span class="arms"></span><span class="feet"></span></span>';
+}
+const praiseSource='data:audio/mpeg;base64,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';
+function sayFeedback(ok){
+ const synth=window.speechSynthesis;
+ const voices=synth?.getVoices()||[];
+ const voice=voices.find(item=>/^ru(?:[-_]|$)/i.test(item.lang));
+ synth?.cancel();
+ if(praise){praise.pause();praise.currentTime=0}
+ if(ok&&!voice){
+  praise ||= new Audio(praiseSource);
+  praise.play().catch(()=>{});
+  return;
+ }
+ if(!synth)return;
+ const line=new SpeechSynthesisUtterance(ok?'Молодец!':'Неправильно. Попробуй ещё раз.');
+ line.lang='ru-RU';
+ if(voice)line.voice=voice;
+ synth.speak(line);
+}
+window.speechSynthesis?.getVoices();
+function feedback(ok){
+ if(!sound)return;playAudio();
+ if(audio){
+  const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+  osc.frequency.value=ok?660:220;osc.frequency.setValueAtTime(ok?880:165,now+.12);
+  gain.gain.setValueAtTime(.055,now);gain.gain.exponentialRampToValueAtTime(.001,now+.28);
+  osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+.3);
+ }
+ sayFeedback(ok);
+}
+const canvas=$('world'),ctx=canvas.getContext('2d'),keys=new Set(),done=new Set();
+try{for(const i of JSON.parse(localStorage.getItem('infosfera5')||'[]'))if(Number.isInteger(i)&&stations[i])done.add(i)}catch{}
+const craft={x:0,z:0,y:2,heading:0,speed:0};
+const clamp=(v,low,high)=>Math.max(low,Math.min(high,v));
+const distance=s=>Math.hypot(craft.x-s[1],craft.z-s[2]);
+let w,h,prev,nearest=0;
+function resize(){
+ const scale=Math.min(devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;
+ canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);ctx.setTransform(scale,0,0,scale,0,0);
+}
+window.addEventListener('resize',resize);resize();
+function poly(points,color){
+ ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+function ellipse(x,y,rx,ry,color){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+const fieldRobots=[
+ ['byte',-18,27,'Привет! На карте можно выбрать станцию, а клавишей E — открыть задание рядом.'],
+ ['spark',14,70,'Подсказка по графике: растровое изображение состоит из пикселей.'],
+ ['pixel',92,188,'Подсказка по Python: range(4) даёт четыре значения — 0, 1, 2 и 3.']
+];
+const robotDistance=robot=>Math.hypot(craft.x-robot[1],craft.z-robot[2]);
+function draw(t){
+ const horizon=h*.31,f=Math.min(w,h)*.88,cos=Math.cos(craft.heading),sin=Math.sin(craft.heading);
+ const cameraX=craft.x-sin*40,cameraZ=craft.z-cos*40,cameraY=craft.y+16;
+ function project(x,y,z){
+  const dx=x-cameraX,dz=z-cameraZ,depth=dx*sin+dz*cos;
+  if(depth<3)return null;
+  return [w/2+(dx*cos-dz*sin)*f/depth,horizon+(cameraY-y)*f/depth,depth];
+ }
+ const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#175597');sky.addColorStop(1,'#9ed5e4');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizon);
+ ellipse(w*.78,h*.16,20,20,'#fff1b1');
+ for(let i=0;i<10;i++){
+  const x=((i*w/8-craft.heading*29)%(w+120)+w+120)%(w+120)-45,y=h*.11+(i%3)*h*.038;
+  ellipse(x,y,31+(i%3)*11,6,'#e4f7fb80');
+ }
+ poly([[0,horizon],[w*.12,horizon-20],[w*.22,horizon-9],[w*.38,horizon-23],[w*.63,horizon-10],[w*.79,horizon-28],[w,horizon-11],[w,horizon],[0,horizon]],'#617e97');
+ const ground=ctx.createLinearGradient(0,horizon,0,h);ground.addColorStop(0,'#bfbb8d');ground.addColorStop(1,'#777c56');
+ ctx.fillStyle=ground;ctx.fillRect(0,horizon,w,h-horizon);
+ ctx.strokeStyle='#e0df4680';ctx.lineWidth=1;
+ for(let i=-12;i<=12;i++){
+  const point=project(cameraX+Math.cos(craft.heading)*i*24+sin*9,0,cameraZ-Math.sin(craft.heading)*i*24+cos*9);
+  const far=project(cameraX+Math.cos(craft.heading)*i*24+sin*450,0,cameraZ-Math.sin(craft.heading)*i*24+cos*450);
+  if(point&&far){ctx.beginPath();ctx.moveTo(...point.slice(0,2));ctx.lineTo(...far.slice(0,2));ctx.stroke()}
+ }
+ const scene=stations.map((s,i)=>({s,i,p:project(s[1],0,s[2])})).filter(o=>o.p).sort((a,b)=>b.p[2]-a.p[2]);
+ for(const {s,i,p} of scene){
+  const [x,y,depth]=p, size=clamp(f*14/depth,4,115);
+  if(x<-size*4||x>w+size*4)continue;
+  ellipse(x,y,size*1.7,size*.36,'#26392f66');
+  poly([[x-size,y],[x+size,y],[x+size,y-size],[x-size,y-size]],s[3]);
+  poly([[x+size,y],[x+size*1.45,y-size*.23],[x+size*1.45,y-size*1.23],[x+size,y-size]],'#26445b');
+  poly([[x-size,y-size],[x+size,y-size],[x+size*1.45,y-size*1.23],[x-size*.54,y-size*1.23]],'#dbe8ec');
+  poly([[x-size*.74,y-size*.75],[x+size*.71,y-size*.75],[x+size*.71,y-size*.42],[x-size*.74,y-size*.42]],'#18334c');
+  const markerY=y-size*1.5-8+Math.sin(t/420+i)*3;
+  ellipse(x,markerY,9,9,done.has(i)?'#72f3ba':'#ffd570');
+  ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#101e34';ctx.fillText(done.has(i)?'✓':i+1,x,markerY+4);
+  if(depth<155){ctx.fillStyle='#13243a';ctx.fillText(s[0],x,markerY-14)}
+ }
+ for(const [id,rx,rz] of [...fieldRobots].sort((a,b)=>(project(b[1],0,b[2])?.[2]||0)-(project(a[1],0,a[2])?.[2]||0))){
+  const foot=project(rx,0,rz);if(!foot)continue;
+  const [x,y,depth]=foot,size=clamp(f*7/depth,3,42);
+  if(x<-size*3||x>w+size*3)continue;
+  const [name,color]=characters[id],bounce=Math.sin(t/260+rx)*size*.1;
+  ellipse(x,y,size,size*.22,'#25373588');
+  ctx.save();ctx.translate(x,y+bounce);ctx.scale(size,size);
+  ctx.fillStyle=color;
+  ctx.fillRect(-.52,-1.15,1.04,.8);ctx.fillRect(-.23,-2.01,.46,.19);
+  ctx.fillRect(-.72,-1.84,1.44,.7);ctx.fillRect(-.84,-1.04,.22,.56);ctx.fillRect(.62,-1.04,.22,.56);
+  ctx.fillRect(-.55,-.41,.38,.34);ctx.fillRect(.17,-.41,.38,.34);
+  ctx.fillStyle='#132940';ctx.fillRect(-.56,-1.70,1.12,.4);
+  ellipse(-.24,-1.50,.095,.13,'#e5ffff');ellipse(.24,-1.50,.095,.13,'#e5ffff');
+  ctx.restore();
+  if(depth<145){ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#11253a';ctx.fillText(name+' · робот',x,y-2.15*size-5)}
+ }
+ const jump=Math.sin(Math.PI*clamp((celebrate-t)/1000,0,1))*68;
+ const mx=w*.5,my=h*.76+Math.sin(t/320)*3-jump,unit=clamp(w/750,.55,1.2);
+ ctx.save();ctx.translate(mx,my);ctx.scale(unit,unit);
+ if(transport==='drone'){
+ for(const [x,y] of [[-64,-21],[64,-21],[-48,25],[48,25]]){
+  ctx.strokeStyle='#1f364d';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(x,y);ctx.stroke();
+  ellipse(x,y,23,9,'#cde9ff75');ellipse(x,y+3,8,6,'#293e55');
+  ctx.save();ctx.translate(x,y);ctx.scale(1,.36);ctx.rotate(t/27);
+  ctx.fillStyle='#e7f1fa';ctx.fillRect(-21,-2,42,4);ctx.rotate(Math.PI/2);ctx.fillRect(-21,-2,42,4);ctx.restore();
+ }
+ ellipse(0,7,33,17,'#233e5b');ellipse(0,0,35,19,'#d7eafb');ellipse(0,-4,18,11,'#1683ca');ellipse(-6,-8,6,3,'#a2e9ff');
+ }else{
+  for(const x of [-34,34])for(const y of [-13,17]){
+   ellipse(x,y,11,13,'#131d2b');ellipse(x,y,6,8,'#47617b');
+   const phase=t*craft.speed/900;ctx.strokeStyle='#899db0';ctx.beginPath();ctx.moveTo(x-Math.cos(phase)*5,y-Math.sin(phase)*6);ctx.lineTo(x+Math.cos(phase)*5,y+Math.sin(phase)*6);ctx.stroke();
+  }
+  ellipse(0,13,33,18,'#172c44');ellipse(0,4,32,18,transport==='rover'?'#6fe4bf':'#fbc16a');
+  ellipse(0,-5,20,13,'#cbe5f5');ellipse(0,-6,14,8,'#254b68');
+  ellipse(-19,14,5,3,'#e8faff');ellipse(19,14,5,3,'#e8faff');
+ }
+ ctx.restore();
+}
+function frame(t){
+ const dt=Math.min((t-(prev??t))/1000,.05);prev=t;
+ if(!$('dialog').open){
+  const gesture=performance.now()-lastHand<400?handAction:'';
+  const v=gesture==='stop'?0:(keys.has('KeyW')||keys.has('ArrowUp')||gesture==='forward'?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
+  const turn=(keys.has('KeyD')||keys.has('ArrowRight')||gesture==='right'?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')||gesture==='left'?1:0);
+  craft.heading+=turn*1.65*dt;
+  if(transport==='drone')craft.y=clamp(craft.y+((keys.has('Space')||gesture==='up'?1:0)-(keys.has('ShiftLeft')||keys.has('ShiftRight')||gesture==='down'?1:0))*20*dt,2,65);
+  if(gesture==='stop')craft.speed=0;
+  craft.speed+=(v*vehicles[transport][1]-craft.speed)*Math.min(dt*5,1);
+  craft.x=clamp(craft.x+Math.sin(craft.heading)*craft.speed*dt,-175,175);
+  craft.z=clamp(craft.z+Math.cos(craft.heading)*craft.speed*dt,-45,360);
+ }
+ nearest=stations.reduce((best,s,i)=>distance(s)<distance(stations[best])?i:best,0);
+ const s=stations[guided??nearest],d=Math.round(distance(s));
+ if(engineGain){
+  const moving=sound&&!dialog.open?Math.abs(craft.speed):0;
+  engine.frequency.setTargetAtTime((transport==='drone'?95:42)+moving*3,audio.currentTime,.06);
+  engineGain.gain.setTargetAtTime(moving/1400,audio.currentTime,.1);
+ }
+ $('coins').textContent=earned.size*10;
+ $('alt').textContent=transport==='drone'?Math.round(craft.y)+' м':'земля';$('speed').textContent=Math.round(Math.abs(craft.speed)*3.6)+' км/ч';$('count').textContent=done.size+' / '+stations.length;
+ $('target').textContent=done.size===stations.length?'Миссия завершена! Все станции пройдены.':s[0]+' · '+d+' м'+(d<=25?' · E — открыть задание':'');
+ const nearby=fieldRobots.find(robot=>robotDistance(robot)<18);
+ if(nearby)$('target').textContent+=' · Рядом '+characters[nearby[0]][0];
+ draw(t);requestAnimationFrame(frame);
+}
+const dialog=$('dialog');
+function modal(html){keys.clear();craft.speed=0;$('body').innerHTML=html;if(!dialog.open)dialog.showModal()}
+function runTheme(i,n=0){
+ const [name,,,,question,options,correct,explanation]=stations[i];
+ const [prompt,answers,right,reason]=[[question,options,correct,explanation],...extra[i]][n];
+ modal('<small>ЗАДАНИЕ '+(n+1)+' ИЗ 3</small><h2>'+name+'</h2><p>'+prompt+'</p><div class="options">'+answers.map((o,j)=>'<button data-answer="'+j+'">'+o+'</button>').join('')+'</div><div class="coach">'+mascot(character,'coachRobot')+'<div><strong>'+characters[character][0]+'</strong><p id="feedback" class="feedback" aria-live="polite">Я жду твой ответ!</p></div></div><button class="primary" id="next" hidden>'+(n===2?'Вернуться на полигон':'Следующее задание')+'</button>');
+ const next=$('next');
+ next.onclick=()=>n===2?dialog.close():runTheme(i,n+1);
+ document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
+  const ok=Number(b.dataset.answer)===right;feedback(ok);
+  if(!ok){$('feedback').textContent='Неправильно. Попробуйте ещё раз.';return}
+  const key=i+':'+n,fresh=!earned.has(key);earned.add(key);
+  if(n===2)done.add(i);
+  try{localStorage.setItem('infosfera5.rewards',JSON.stringify([...earned]));localStorage.setItem('infosfera5',JSON.stringify([...done]))}catch{}
+  celebrate=performance.now()+1000;
+  $('coachRobot').classList.add('jump');
+  $('feedback').textContent='Молодец! '+reason+(fresh?' +10 монет.':'');
+  document.querySelectorAll('[data-answer]').forEach(option=>option.disabled=true);
+  next.hidden=false;
+ });
+}
+function openMission(){
+ const target=guided??nearest;
+ if(distance(stations[target])>25){modal('<h2>Подъедьте или подлетите к станции</h2><p>Задания также доступны сразу через кнопку «Выбрать тему».</p>');return}
+ runTheme(target);
+}
+$('enter').onclick=openMission;
+$('talk').onclick=()=>{
+ const robot=fieldRobots.find(item=>robotDistance(item)<18);
+ if(!robot){modal('<h2>Найди робота на полигоне</h2><p>Подъедь к Байту, Искре или Пикселю. Байт ждёт прямо перед базой.</p>');return}
+ const [id,,,line]=robot;
+ modal('<h2>'+characters[id][0]+'</h2><div class="coach">'+mascot(id)+'<p>'+line+'</p></div>');
+ if(sound&&window.speechSynthesis){const speech=new SpeechSynthesisUtterance(line);speech.lang='ru-RU';window.speechSynthesis.cancel();window.speechSynthesis.speak(speech)}
+};
+$('mapBtn').onclick=()=>{
+ modal('<h2>Выберите тему</h2><div class="stations">'+stations.map((s,i)=>'<div class="end"><button data-station="'+i+'">'+(done.has(i)?'✓ ':'')+s[0]+'</button><button data-guide="'+i+'" aria-label="Маршрут к теме '+s[0]+'">Маршрут</button></div>').join('')+'</div>');
+ document.querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>runTheme(Number(b.dataset.station)));
+ document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{
+  guided=Number(b.dataset.guide);const s=stations[guided];craft.heading=Math.atan2(s[1]-craft.x,s[2]-craft.z);dialog.close();
+ });
+};
+function selectVehicle(id){
+ transport=id;craft.y=id==='drone'?14:2;craft.speed=0;
+ document.querySelectorAll('[data-key="Space"],[data-key="ShiftLeft"]').forEach(b=>b.hidden=id!=='drone');
+ $('help').textContent='W / S — движение, A / D — поворот. '+(id==='drone'?'Пробел — подъём, Shift — снижение. ':'')+'E — задания ближайшей или выбранной станции.';
+}
+$('garage').onclick=()=>{
+ modal('<h2>База команды</h2><h3>Выбери робота</h3><div class="character-list">'+Object.entries(characters).map(([id,[name,,role]])=>'<button data-character="'+id+'" aria-pressed="'+(id===character)+'">'+mascot(id)+'<strong>'+name+'</strong><small>'+role+'</small></button>').join('')+'</div><h3>Выбери транспорт</h3><div class="stations">'+Object.entries(vehicles).map(([id,[name,speed]])=>'<button data-vehicle="'+id+'">'+(id===transport?'✓ ':'')+name+' · до '+Math.round(speed*3.6)+' км/ч</button>').join('')+'</div>');
+ document.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{
+  character=b.dataset.character;
+  try{localStorage.setItem('infosfera5.character',character)}catch{}
+  document.querySelectorAll('[data-character]').forEach(option=>option.setAttribute('aria-pressed',String(option===b)));
+ });
+ document.querySelectorAll('[data-vehicle]').forEach(b=>b.onclick=()=>{selectVehicle(b.dataset.vehicle);dialog.close();playAudio()});
+};
+$('sound').onclick=()=>{
+ sound=!sound;$('sound').textContent=sound?'Звук включён':'Звук выключен';
+ $('sound').setAttribute('aria-pressed',String(sound));
+ if(sound)playAudio();else{window.speechSynthesis?.cancel();praise?.pause()}
+};
+selectVehicle(transport);
+$('close').onclick=()=>dialog.close();
+$('home').onclick=()=>{keys.clear();guided=null;Object.assign(craft,{x:0,z:0,y:transport==='drone'?14:2,heading:0,speed:0});$('garage').click()};
+const activeKeys=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyE']);
+window.addEventListener('keydown',e=>{
+ if(dialog.open||!activeKeys.has(e.code)||(e.code==='Space'&&e.target.tagName==='BUTTON'))return;
+ e.preventDefault();
+ if(e.code==='KeyE'){if(!e.repeat)openMission();return}
+ playAudio();keys.add(e.code);
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('[data-key]').forEach(b=>{
+ b.onpointerdown=e=>{playAudio();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.key);
+});
+const handsURL='https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
+let cameraSession=null,handsScript,handAction='',lastHand=-Infinity;
+const labels={forward:'Вперёд',left:'Поворот налево',right:'Поворот направо',stop:'Стоп',up:'Подъём дрона',down:'Снижение дрона',open:'Открыть задание'};
+function recognizeHand(landmarks){
+ const point=i=>landmarks[i],dist=(a,b)=>Math.hypot(point(a).x-point(b).x,point(a).y-point(b).y);
+ const scale=dist(0,9);if(scale<.035)return '';
+ const fingers=[8,12,16,20].map(i=>dist(0,i)>dist(0,i-2)*1.15);
+ const count=fingers.filter(Boolean).length;
+ if(dist(4,8)<scale*.31&&(fingers[1]||fingers[2]||fingers[3]))return 'open';
+ if(count===0)return 'stop';
+ if(fingers[0]&&fingers[1]&&!fingers[2]&&!fingers[3])return 'up';
+ if(count===1&&fingers[0])return 'down';
+ if(count<3)return '';
+ const x=1-point(9).x;
+ return x<.39?'left':x>.61?'right':'forward';
+}
+function loadHands(){
+ if(window.Hands)return Promise.resolve();
+ if(!handsScript)handsScript=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=handsURL+'hands.js';script.onload=resolve;script.onerror=reject;document.head.append(script);
+ }).catch(error=>{handsScript=null;throw error});
+ return handsScript;
+}
+function stopCamera(message=''){
+ const session=cameraSession;cameraSession=null;
+ if(session){
+  cancelAnimationFrame(session.raf);session.stream?.getTracks().forEach(track=>track.stop());
+  if(!session.busy&&session.model)session.model.close().catch(()=>{});
+ }
+ $('cameraVideo').srcObject=null;handAction='';lastHand=-Infinity;craft.speed=0;
+ $('cameraToggle').setAttribute('aria-pressed','false');$('cameraToggle').textContent='Умная камера';
+ $('gestureHelp').hidden=true;$('cameraPanel').hidden=!message;$('cameraStatus').textContent=message;
+}
+async function startCamera(){
+ if(cameraSession){stopCamera();return}
+ const session={candidate:'',since:0,pinch:false,busy:false};
+ cameraSession=session;
+ const video=$('cameraVideo');
+ $('cameraPanel').hidden=false;$('gestureHelp').hidden=false;
+ $('cameraToggle').textContent='Выключить камеру';$('cameraToggle').setAttribute('aria-pressed','true');
+ $('cameraStatus').textContent='Разрешите доступ к камере.';
+ try{
+  if(!navigator.mediaDevices?.getUserMedia){stopCamera('Камера недоступна. Откройте скачанный файл в Chrome или Edge либо используйте HTTPS.');return}
+  const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{width:{ideal:480},height:{ideal:360},facingMode:'user'}});
+  if(cameraSession!==session){stream.getTracks().forEach(track=>track.stop());return}
+  session.stream=stream;video.srcObject=stream;await video.play();
+  if(cameraSession!==session)return;
+  $('cameraStatus').textContent='Загружается распознавание жестов…';
+  await loadHands();if(cameraSession!==session)return;
+  const model=new window.Hands({locateFile:file=>handsURL+file});session.model=model;
+  model.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.65,minTrackingConfidence:.6});
+  model.onResults(results=>{
+   if(cameraSession!==session)return;
+   const now=performance.now(),landmarks=results.multiHandLandmarks?.[0];
+   const action=landmarks?recognizeHand(landmarks):'';
+   if(action!==session.candidate){session.candidate=action;session.since=now;handAction=''}
+   if(action!=='open')session.pinch=false;
+   if(now-session.since>=160){
+    handAction=action;lastHand=now;
+    if(action==='open'&&!session.pinch){
+     session.pinch=true;
+     if(!dialog.open&&distance(stations[guided??nearest])<=25)openMission();
+    }
+   }
+   $('cameraStatus').textContent=action?labels[action]:landmarks?'Покажите жест':'Покажите одну руку';
+  });
+  let lastFrame=0;
+  async function tick(t){
+   if(cameraSession!==session)return;
+   if(video.readyState>=2&&t-lastFrame>=65){
+    lastFrame=t;session.busy=true;
+    try{await model.send({image:video})}
+    catch{if(cameraSession===session)stopCamera('Распознавание не загрузилось. Проверьте интернет и включите камеру снова.')}
+    finally{session.busy=false;if(cameraSession!==session)model.close().catch(()=>{})}
+   }
+   if(cameraSession===session)session.raf=requestAnimationFrame(tick);
+  }
+  session.raf=requestAnimationFrame(tick);
+ }catch(error){
+  if(cameraSession!==session)return;
+  stopCamera(error?.name==='NotAllowedError'?'Доступ к камере закрыт. Разрешите его в браузере.':'Не удалось включить камеру или загрузить модель. Проверьте камеру и подключение к интернету.');
+ }
+}
+$('cameraToggle').onclick=startCamera;
+window.addEventListener('pagehide',()=>{if(cameraSession)stopCamera()});
+requestAnimationFrame(frame);
+</script></html>

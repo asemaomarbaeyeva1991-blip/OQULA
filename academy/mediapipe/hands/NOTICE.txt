@@ -1,0 +1,5 @@
+MediaPipe Hands by Google LLC
+Vendored from @mediapipe/hands version 0.4.1675469240 (official npm package).
+License: Apache-2.0. https://www.apache.org/licenses/LICENSE-2.0
+Source: https://github.com/google-ai-edge/mediapipe
+Package integrity is verified by vendor-hands.py before extraction.

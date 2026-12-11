@@ -1,0 +1,12 @@
+Three.js — MIT License. https://github.com/mrdoob/three.js
+Microsoft Cognitive Services Speech SDK — MIT License. https://github.com/microsoft/cognitive-services-speech-sdk-js
+The optional Azure integration is not required for ordinary browser reading.
+The downloadable pages bundle their JavaScript and CSS. No eSpeak audio engine is loaded by these pages.
+LEGO is a trademark of the LEGO Group. This is an independent educational simulation.
+
+
+MediaPipe Tasks Vision 0.10.22-rc.20250304 and Hand Landmarker
+Google LLC, Apache License 2.0.
+https://github.com/google-ai-edge/mediapipe
+https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
+Local hand_landmarker.task from storage.googleapis.com/mediapipe-models.
